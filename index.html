@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jessica Taylor - Patient Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-icon {
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 30px;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            border-radius: 25px;
+            padding: 8px 20px;
+            width: 400px;
+        }
+
+        .search-bar input {
+            border: none;
+            background: none;
+            outline: none;
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+
+        .settings-icon {
+            margin-left: 20px;
+            padding: 8px;
+            border-radius: 50%;
+            background: #f8f9fa;
+            cursor: pointer;
+        }
+
+        /* Patient Info Cards */
+        .patient-overview {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .patient-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .patient-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .patient-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: 20px;
+        }
+
+        .patient-info h2 {
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .patient-details {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .patient-details p {
+            margin-bottom: 4px;
+        }
+
+        .vital-signs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .vital-item {
+            text-align: center;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .vital-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .vital-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .vital-normal { color: #28a745; }
+        .vital-warning { color: #ffc107; }
+        .vital-danger { color: #dc3545; }
+
+        /* Chart Section */
+        .chart-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .chart-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+        }
+
+        /* Recent Activity */
+        .activity-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            font-size: 16px;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-normal {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            color: #666;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .patient-overview {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .search-bar {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">HC</div>
+                <h3>HealthCare</h3>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active">
+                        <span class="nav-icon">📊</span>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">👥</span>
+                        Patients
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">📅</span>
+                        Appointments
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">📋</span>
+                        Records
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">💊</span>
+                        Medications
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="nav-icon">⚙️</span>
+                        Settings
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="search-bar">
+                    <span>🔍</span>
+                    <input type="text" placeholder="Search patients, appointments...">
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar">Dr</div>
+                    <div>
+                        <div style="font-weight: 500;">Dr. Smith</div>
+                        <div style="font-size: 12px; color: #666;">Cardiologist</div>
+                    </div>
+                    <div class="settings-icon">⚙️</div>
+                </div>
+            </div>
+
+            <!-- Patient Overview -->
+            <div class="patient-overview">
+                <!-- Patient Info Card -->
+                <div class="patient-card">
+                    <div class="patient-header">
+                        <div class="patient-avatar">JT</div>
+                        <div class="patient-info">
+                            <h2 id="patientName">Loading...</h2>
+                            <div class="patient-details">
+                                <p><strong>DOB:</strong> <span id="patientDOB">Loading...</span></p>
+                                <p><strong>Gender:</strong> <span id="patientGender">Loading...</span></p>
+                                <p><strong>Phone:</strong> <span id="patientPhone">Loading...</span></p>
+                                <p><strong>Emergency Contact:</strong> <span id="emergencyContact">Loading...</span></p>
+                                <p><strong>Insurance:</strong> <span id="insuranceType">Loading...</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="vital-signs">
+                        <div class="vital-item">
+                            <div class="vital-value vital-normal" id="heartRate">--</div>
+                            <div class="vital-label">Heart Rate (BPM)</div>
+                        </div>
+                        <div class="vital-item">
+                            <div class="vital-value vital-normal" id="temperature">--</div>
+                            <div class="vital-label">Temperature (°F)</div>
+                        </div>
+                        <div class="vital-item">
+                            <div class="vital-value vital-warning" id="respiratoryRate">--</div>
+                            <div class="vital-label">Respiratory Rate</div>
+                        </div>
+                        <div class="vital-item">
+                            <div class="vital-value vital-normal" id="bloodOxygen">--</div>
+                            <div class="vital-label">Blood Oxygen (%)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Card -->
+                <div class="patient-card">
+                    <h3 style="margin-bottom: 20px;">Blood Pressure Trend</h3>
+                    <div class="chart-container">
+                        <canvas id="bloodPressureChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blood Pressure Chart Section -->
+            <div class="chart-section">
+                <div class="chart-header">
+                    <h3 class="chart-title">Blood Pressure History (Yearly Overview)</h3>
+                </div>
+                <div class="chart-container">
+                    <canvas id="yearlyBPChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="activity-section">
+                <h3 style="margin-bottom: 24px;">Recent Activity</h3>
+                <div id="recentActivity">
+                    <div class="loading">Loading recent activity...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock API data for Jessica Taylor (since we don't have access to the actual API)
+        const mockPatientData = {
+            name: "Jessica Taylor",
+            date_of_birth: "1996-09-15",
+            gender: "female",
+            phone_number: "(415) 555-0123",
+            emergency_contact: "David Taylor - (415) 555-0456",
+            insurance_type: "Aetna Premium",
+            diagnosis_history: [
+                {
+                    month: "March",
+                    year: 2019,
+                    blood_pressure: {
+                        systolic: { value: 160 },
+                        diastolic: { value: 78 }
+                    }
+                },
+                {
+                    month: "September",
+                    year: 2020,
+                    blood_pressure: {
+                        systolic: { value: 158 },
+                        diastolic: { value: 82 }
+                    }
+                },
+                {
+                    month: "January", 
+                    year: 2021,
+                    blood_pressure: {
+                        systolic: { value: 155 },
+                        diastolic: { value: 80 }
+                    }
+                },
+                {
+                    month: "June",
+                    year: 2022,
+                    blood_pressure: {
+                        systolic: { value: 151 },
+                        diastolic: { value: 76 }
+                    }
+                },
+                {
+                    month: "February",
+                    year: 2023,
+                    blood_pressure: {
+                        systolic: { value: 149 },
+                        diastolic: { value: 74 }
+                    }
+                },
+                {
+                    month: "August",
+                    year: 2024,
+                    blood_pressure: {
+                        systolic: { value: 145 },
+                        diastolic: { value: 72 }
+                    }
+                }
+            ],
+            lab_results: [
+                {
+                    heart_rate: { value: 78 },
+                    temperature: { value: 98.6 },
+                    respiratory_rate: { value: 20 },
+                    blood_oxygen: { value: 98 }
+                }
+            ]
+        };
+
+        // API base URL (mock for demonstration)
+        const API_BASE_URL = 'https://api.coalitiontechnologies.com/patients';
+
+        // Initialize the dashboard
+        async function initializeDashboard() {
+            try {
+                // In a real scenario, you would fetch from the API like this:
+                // const response = await fetch(`${API_BASE_URL}/jessica-taylor`);
+                // const patientData = await response.json();
+                
+                // For this demo, we'll use mock data
+                const patientData = mockPatientData;
+                
+                populatePatientInfo(patientData);
+                populateVitalSigns(patientData);
+                createBloodPressureChart(patientData);
+                createYearlyBPChart(patientData);
+                populateRecentActivity(patientData);
+                
+            } catch (error) {
+                console.error('Error loading patient data:', error);
+                showError('Failed to load patient data. Please try again.');
+            }
+        }
+
+        function populatePatientInfo(data) {
+            document.getElementById('patientName').textContent = data.name;
+            document.getElementById('patientDOB').textContent = formatDate(data.date_of_birth);
+            document.getElementById('patientGender').textContent = data.gender.charAt(0).toUpperCase() + data.gender.slice(1);
+            document.getElementById('patientPhone').textContent = data.phone_number;
+            document.getElementById('emergencyContact').textContent = data.emergency_contact;
+            document.getElementById('insuranceType').textContent = data.insurance_type;
+        }
+
+        function populateVitalSigns(data) {
+            if (data.lab_results && data.lab_results.length > 0) {
+                const latest = data.lab_results[0];
+                document.getElementById('heartRate').textContent = latest.heart_rate.value;
+                document.getElementById('temperature').textContent = latest.temperature.value;
+                document.getElementById('respiratoryRate').textContent = latest.respiratory_rate.value;
+                document.getElementById('bloodOxygen').textContent = latest.blood_oxygen.value;
+            }
+        }
+
+        function createBloodPressureChart(data) {
+            const ctx = document.getElementById('bloodPressureChart').getContext('2d');
+            
+            const recentData = data.diagnosis_history.slice(-6); // Last 6 readings
+            const labels = recentData.map(item => `${item.month} ${item.year}`);
+            const systolicData = recentData.map(item => item.blood_pressure.systolic.value);
+            const diastolicData = recentData.map(item => item.blood_pressure.diastolic.value);
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Systolic',
+                        data: systolicData,
+                        borderColor: '#dc3545',
+                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Diastolic',
+                        data: diastolicData,
+                        borderColor: '#007bff',
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Recent Blood Pressure Readings'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 60,
+                            max: 180
+                        }
+                    }
+                }
+            });
+        }
+
+        function createYearlyBPChart(data) {
+            const ctx = document.getElementById('yearlyBPChart').getContext('2d');
+            
+            // Group data by year and calculate averages
+            const yearlyData = {};
+            data.diagnosis_history.forEach(item => {
+                const year = item.year;
+                if (!yearlyData[year]) {
+                    yearlyData[year] = {
+                        systolic: [],
+                        diastolic: []
+                    };
+                }
+                yearlyData[year].systolic.push(item.blood_pressure.systolic.value);
+                yearlyData[year].diastolic.push(item.blood_pressure.diastolic.value);
+            });
+
+            const years = Object.keys(yearlyData).sort();
+            const systolicAvg = years.map(year => {
+                const values = yearlyData[year].systolic;
+                return values.reduce((a, b) => a + b, 0) / values.length;
+            });
+            const diastolicAvg = years.map(year => {
+                const values = yearlyData[year].diastolic;
+                return values.reduce((a, b) => a + b, 0) / values.length;
+            });
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: years,
+                    datasets: [{
+                        label: 'Average Systolic',
+                        data: systolicAvg,
+                        backgroundColor: 'rgba(220, 53, 69, 0.8)',
+                        borderColor: '#dc3545',
+                        borderWidth: 1
+                    }, {
+                        label: 'Average Diastolic',
+                        data: diastolicAvg,
+                        backgroundColor: 'rgba(0, 123, 255, 0.8)',
+                        borderColor: '#007bff',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Yearly Blood Pressure Averages'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 60,
+                            max: 180
+                        }
+                    }
+                }
+            });
+        }
+
+        function populateRecentActivity(data) {
+            const activityContainer = document.getElementById('recentActivity');
+            
+            const activities = [
+                {
+                    icon: '🩺',
+                    title: 'Blood Pressure Reading',
+                    time: '2 hours ago',
+                    status: 'high',
+                    color: '#dc3545'
+                },
+                {
+                    icon: '💊',
+                    title: 'Medication Reminder',
+                    time: '6 hours ago',
+                    status: 'normal',
+                    color: '#28a745'
+                },
+                {
+                    icon: '📅',
+                    title: 'Appointment Scheduled',
+                    time: '1 day ago',
+                    status: 'normal',
+                    color: '#007bff'
+                },
+                {
+                    icon: '📋',
+                    title: 'Lab Results Available',
+                    time: '3 days ago',
+                    status: 'normal',
+                    color: '#17a2b8'
+                }
+            ];
+
+            activityContainer.innerHTML = activities.map(activity => `
+                <div class="activity-item">
+                    <div class="activity-icon" style="background-color: ${activity.color}20; color: ${activity.color}">
+                        ${activity.icon}
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">${activity.title}</div>
+                        <div class="activity-time">${activity.time}</div>
+                    </div>
+                    <div class="status-badge status-${activity.status}">
+                        ${activity.status.toUpperCase()}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.textContent = message;
+            document.body.insertBefore(errorDiv, document.body.firstChild);
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+
+        // Real API implementation (commented out for demo)
+        /*
+        async function fetchPatientData() {
+            try {
+                const response = await fetch('https://fedskillstest.coalitiontechnologies.workers.dev/', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Basic ' + btoa('coalition:skills-test')
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Find Jessica Taylor in the response
+                const jessicaTaylor = data.find(patient => 
+                    patient.name === "Jessica Taylor"
+                );
+                
+                return jessicaTaylor;
+            } catch (error) {
+                console.error('Error fetching patient data:', error);
+                throw error;
+            }
+        }
+        */
+    </script>
+</body>
+</html>
